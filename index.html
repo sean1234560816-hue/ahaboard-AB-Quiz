@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <!-- 基本網頁設定與響應式視窗設定 -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ahaboard - A、B測驗網站</title>
+
+  <!-- 載入 Google Fonts：Inter、Noto Sans TC（繁體中文）與 JetBrains Mono（帳號/網址等寬字型） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- 載入 Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tailwind 設定：自訂字型與深色模式切換策略 -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          boxShadow: {
+            'soft': '0 20px 50px -24px rgba(15, 23, 42, 0.14)',
+            'soft-dark': '0 20px 50px -24px rgba(0, 0, 0, 0.65)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- 載入 QRCode.js 用於即時產生行動裝置掃描用 QR Code（非圖片網址，離線時自動降級隱藏） -->
+  <script
+    src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+    defer
+  ></script>
+</head>
+
+<body
+  class="min-h-screen w-full overflow-x-hidden bg-[#FAF9F6] text-zinc-900 font-sans antialiased transition-colors duration-300 dark:bg-zinc-950 dark:text-zinc-100 bg-[radial-gradient(#d4d4d8_1px,transparent_1px)] dark:bg-[radial-gradient(#27272a_1px,transparent_1px)] [background-size:24px_24px]"
+>
+  <!-- ==================== 頂部固定導覽列（Sticky Glass Navbar） ==================== -->
+  <header
+    class="sticky top-0 z-40 w-full border-b border-zinc-200/80 bg-[#FAF9F6]/85 backdrop-blur-md transition-colors duration-300 dark:border-zinc-800/80 dark:bg-zinc-950/85"
+  >
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+      <!-- 品牌識別與 Logo（內嵌 SVG 白板筆觸標誌） -->
+      <a
+        href="#top"
+        class="group flex shrink-0 items-center gap-2.5 rounded-2xl p-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+      >
+        <div
+          class="flex h-10 w-10 items-center justify-center rounded-2xl bg-zinc-900 text-white shadow-sm transition-transform duration-200 group-hover:scale-105 dark:bg-zinc-100 dark:text-zinc-900"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="h-5 w-5"
+            aria-hidden="true"
+          >
+            <rect x="3" y="4" width="18" height="14" rx="3" />
+            <path d="M7 13c2-3 4 2 6-2s3 1 4-1" />
+            <path d="M8 21h8" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="text-sm font-extrabold tracking-tight sm:text-base">
+            ahaboard
+          </div>
+          <div class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+            A、B 測驗網站
+          </div>
+        </div>
+      </a>
+
+      <!-- 桌機與平板快速區塊錨點導覽 -->
+      <nav
+        aria-label="區塊快速導覽"
+        class="hidden items-center gap-1 rounded-2xl border border-zinc-200/80 bg-white/80 p-1 shadow-sm md:flex dark:border-zinc-800 dark:bg-zinc-900/80"
+      >
+        <a
+          href="#section-1"
+          data-nav-target="section-1"
+          class="nav-pill rounded-xl px-3 py-2 text-xs font-semibold text-zinc-600 transition-all hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+        >
+          01 平台網址
+        </a>
+        <a
+          href="#section-2"
+          data-nav-target="section-2"
+          class="nav-pill rounded-xl px-3 py-2 text-xs font-semibold text-zinc-600 transition-all hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+        >
+          02 測試帳號
+        </a>
+        <a
+          href="#section-3"
+          data-nav-target="section-3"
+          class="nav-pill rounded-xl px-3 py-2 text-xs font-semibold text-zinc-600 transition-all hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+        >
+          03 A測問卷
+        </a>
+        <a
+          href="#section-4"
+          data-nav-target="section-4"
+          class="nav-pill rounded-xl px-3 py-2 text-xs font-semibold text-zinc-600 transition-all hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+        >
+          04 B測問卷
+        </a>
+      </nav>
+
+      <!-- 右側工具：完成進度膠囊與深淺色主題切換 -->
+      <div class="flex items-center gap-2">
+        <a
+          href="#summary-bar"
+          class="flex items-center gap-1.5 rounded-2xl border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 shadow-sm transition hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          title="查看目前測試進度"
+        >
+          <span
+            id="progress-dot"
+            class="h-2 w-2 rounded-full bg-indigo-500 transition-colors"
+          ></span>
+          <span>進度</span>
+          <span id="nav-progress-count" class="font-mono font-bold">0/4</span>
+        </a>
+
+        <button
+          id="theme-toggle-btn"
+          type="button"
+          aria-label="切換深色或淺色模式"
+          class="flex h-10 w-10 items-center justify-center rounded-2xl border border-zinc-200 bg-white text-zinc-700 shadow-sm transition hover:bg-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+        >
+          <!-- 太陽圖示（深色模式時顯示） -->
+          <svg
+            id="icon-sun"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="hidden h-4 w-4"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2m-7.07-14.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2m-3.07-7.07-1.41 1.41M6.34 17.66l-1.41 1.41" />
+          </svg>
+          <!-- 月亮圖示（淺色模式時顯示） -->
+          <svg
+            id="icon-moon"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="h-4 w-4"
+            aria-hidden="true"
+          >
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 手機版橫向快速切換按鈕列 -->
+    <div class="border-t border-zinc-200/70 px-4 py-2 md:hidden dark:border-zinc-800/70">
+      <div class="grid grid-cols-4 gap-1.5">
+        <a
+          href="#section-1"
+          data-nav-target="section-1"
+          class="nav-pill-mobile rounded-xl bg-white py-2 text-center text-[11px] font-semibold text-zinc-600 ring-1 ring-zinc-200 transition dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800"
+        >
+          01 平台
+        </a>
+        <a
+          href="#section-2"
+          data-nav-target="section-2"
+          class="nav-pill-mobile rounded-xl bg-white py-2 text-center text-[11px] font-semibold text-zinc-600 ring-1 ring-zinc-200 transition dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800"
+        >
+          02 帳號
+        </a>
+        <a
+          href="#section-3"
+          data-nav-target="section-3"
+          class="nav-pill-mobile rounded-xl bg-white py-2 text-center text-[11px] font-semibold text-zinc-600 ring-1 ring-zinc-200 transition dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800"
+        >
+          03 A測
+        </a>
+        <a
+          href="#section-4"
+          data-nav-target="section-4"
+          class="nav-pill-mobile rounded-xl bg-white py-2 text-center text-[11px] font-semibold text-zinc-600 ring-1 ring-zinc-200 transition dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800"
+        >
+          04 B測
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 網站主體內容 ==================== -->
+  <main id="top" class="mx-auto w-full max-w-6xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14 lg:px-8">
+    <!-- 頂部簡潔導言 Hero 區域 -->
+    <section class="mb-12 text-center sm:mb-16">
+      <div
+        class="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-4 py-1.5 text-xs font-semibold text-indigo-700 shadow-sm dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300"
+      >
+        <span class="h-2 w-2 rounded-full bg-indigo-500"></span>
+        一頁式測驗導覽入口 · 共四大區塊
+      </div>
+
+      <h1
+        class="mx-auto max-w-3xl text-3xl font-extrabold tracking-tight text-zinc-900 sm:text-5xl sm:leading-[1.15] dark:text-white"
+      >
+        ahaboard
+        <span class="text-indigo-600 dark:text-indigo-400">A、B 測驗網站</span>
+      </h1>
+
+      <p
+        class="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400"
+      >
+        歡迎參與本次測驗！請依序瀏覽下方四個大區塊，開啟 ahaboard 平台、取得測試用 Google 帳號密碼，並完成 A測與 B測兩份問卷。
+      </p>
+
+      <!-- 快速步驟總覽列（點擊可直接跳轉至對應區塊） -->
+      <div
+        class="mx-auto mt-8 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4"
+      >
+        <a
+          href="#section-1"
+          class="group rounded-2xl border border-zinc-200/90 bg-white/90 p-3.5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/90 dark:hover:border-indigo-500/50"
+        >
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">01</span>
+            <span id="overview-badge-1" class="h-2 w-2 rounded-full bg-zinc-200 dark:bg-zinc-700"></span>
+          </div>
+          <div class="mt-2 text-xs font-bold text-zinc-900 sm:text-sm dark:text-white">
+            ahaboard 網址
+          </div>
+        </a>
+
+        <a
+          href="#section-2"
+          class="group rounded-2xl border border-zinc-200/90 bg-white/90 p-3.5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/90 dark:hover:border-amber-500/50"
+        >
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-amber-600 dark:text-amber-400">02</span>
+            <span id="overview-badge-2" class="h-2 w-2 rounded-full bg-zinc-200 dark:bg-zinc-700"></span>
+          </div>
+          <div class="mt-2 text-xs font-bold text-zinc-900 sm:text-sm dark:text-white">
+            測試帳號密碼
+          </div>
+        </a>
+
+        <a
+          href="#section-3"
+          class="group rounded-2xl border border-zinc-200/90 bg-white/90 p-3.5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/90 dark:hover:border-teal-500/50"
+        >
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-teal-600 dark:text-teal-400">03</span>
+            <span id="overview-badge-3" class="h-2 w-2 rounded-full bg-zinc-200 dark:bg-zinc-700"></span>
+          </div>
+          <div class="mt-2 text-xs font-bold text-zinc-900 sm:text-sm dark:text-white">
+            A測 網址
+          </div>
+        </a>
+
+        <a
+          href="#section-4"
+          class="group rounded-2xl border border-zinc-200/90 bg-white/90 p-3.5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-rose-300 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900/90 dark:hover:border-rose-500/50"
+        >
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-rose-600 dark:text-rose-400">04</span>
+            <span id="overview-badge-4" class="h-2 w-2 rounded-full bg-zinc-200 dark:bg-zinc-700"></span>
+          </div>
+          <div class="mt-2 text-xs font-bold text-zinc-900 sm:text-sm dark:text-white">
+            B測 網址
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- 四大主區塊垂直堆疊容器 -->
+    <div class="space-y-8 sm:space-y-12">
+      <!-- ==================== 第一大區塊：ahaboard 網址 ==================== -->
+      <section
+        id="section-1"
+        class="scroll-mt-32 overflow-hidden rounded-3xl border border-zinc-200/90 bg-white shadow-soft transition-colors duration-300 dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark"
+      >
+        <!-- 頂部色彩裝飾條 -->
+        <div class="h-2 w-full bg-gradient-to-r from-indigo-600 via-violet-500 to-indigo-400"></div>
+
+        <div class="grid gap-8 p-6 sm:p-10 lg:grid-cols-12 lg:items-center lg:p-12">
+          <!-- 左側說明與操作區 -->
+          <div class="lg:col-span-8">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span
+                class="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 font-mono text-xs font-bold text-indigo-700 ring-1 ring-inset ring-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-500/30"
+              >
+                區塊 01
+              </span>
+              <span
+                class="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
+              >
+                平台入口
+              </span>
+            </div>
+
+            <h2
+              class="mt-4 text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl dark:text-white"
+            >
+              ahaboard 網址
+            </h2>
+            <p
+              class="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400"
+            >
+              點擊下方按鈕即可開啟 ahaboard AI 互動白板家教平台。預設連結指向官方網站，若您本次使用專屬測試網域，也可點擊「修改網址」即時替換並儲存於本瀏覽器。
+            </p>
+
+            <!-- 網址展示盒 -->
+            <div
+              class="mt-6 flex flex-col gap-2 rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-indigo-500/20 dark:bg-indigo-950/30"
+            >
+              <div class="min-w-0 flex-1">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                  目前設定網址
+                </div>
+                <a
+                  id="ahaboard-url-text"
+                  href="https://ahaboard.ai/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="mt-1 block truncate font-mono text-sm font-semibold text-zinc-900 underline decoration-indigo-300 underline-offset-4 transition hover:text-indigo-600 sm:text-base dark:text-white dark:decoration-indigo-500/50 dark:hover:text-indigo-300"
+                >
+                  https://ahaboard.ai/
+                </a>
+              </div>
+              <button
+                type="button"
+                id="edit-url-btn"
+                class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-indigo-700 shadow-sm transition hover:bg-indigo-50 dark:border-indigo-500/30 dark:bg-zinc-900 dark:text-indigo-300 dark:hover:bg-indigo-950/60"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true">
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                </svg>
+                修改網址
+              </button>
+            </div>
+
+            <!-- 主要行動按鈕列 -->
+            <div class="mt-6 flex flex-wrap items-center gap-3">
+              <a
+                id="ahaboard-launch-btn"
+                href="https://ahaboard.ai/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-900"
+              >
+                前往 ahaboard 網站
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
+                  <path d="M15 3h6v6" />
+                  <path d="M10 14 21 3" />
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                </svg>
+              </a>
+
+              <button
+                type="button"
+                id="copy-ahaboard-btn"
+                class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-white px-5 py-3 text-sm font-semibold text-zinc-700 shadow-sm transition hover:bg-zinc-50 active:scale-[0.99] dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
+                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                </svg>
+                複製網址
+              </button>
+
+              <button
+                type="button"
+                data-step-toggle="1"
+                class="step-toggle-btn inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-200 dark:hover:bg-zinc-800"
+              >
+                <span class="step-check-icon h-4 w-4 rounded-full border-2 border-zinc-400"></span>
+                <span class="step-btn-label">標記已開啟</span>
+              </button>
+            </div>
+
+            <!-- 延伸快捷入口（官方中文首頁 / 登入頁） -->
+            <div class="mt-5 flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+              <span class="font-medium">其他官方入口：</span>
+              <a
+                href="https://ahaboard.ai/zh"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="rounded-lg bg-zinc-100 px-2.5 py-1 font-medium text-zinc-700 transition hover:bg-indigo-100 hover:text-indigo-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-indigo-500/20 dark:hover:text-indigo-300"
+              >
+                中文版頁面 (/zh)
+              </a>
+              <a
+                href="https://ahaboard.ai/sign-in"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="rounded-lg bg-zinc-100 px-2.5 py-1 font-medium text-zinc-700 transition hover:bg-indigo-100 hover:text-indigo-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-indigo-500/20 dark:hover:text-indigo-300"
+              >
+                登入頁面 (/sign-in)
+              </a>
+            </div>
+          </div>
+
+          <!-- 右側 QR Code 掃描卡片 -->
+          <div class="flex flex-col items-center justify-center lg:col-span-4">
+            <div
+              class="w-full max-w-[260px] rounded-3xl border border-zinc-200 bg-zinc-50/80 p-5 text-center dark:border-zinc-800 dark:bg-zinc-950/60"
+            >
+              <div
+                id="qr-ahaboard"
+                class="mx-auto flex h-[180px] w-[180px] items-center justify-center overflow-hidden rounded-2xl bg-white p-2.5 shadow-sm ring-1 ring-zinc-200"
+              >
+                <span class="text-xs text-zinc-400">QR Code 載入中…</span>
+              </div>
+              <div class="mt-3 text-xs font-bold text-zinc-800 dark:text-zinc-200">
+                手機掃描開啟平台
+              </div>
+              <div class="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                支援行動瀏覽器直接使用
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 第二大區塊：測試使用的 Google 帳號密碼 ==================== -->
+      <section
+        id="section-2"
+        class="scroll-mt-32 overflow-hidden rounded-3xl border border-zinc-200/90 bg-white shadow-soft transition-colors duration-300 dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark"
+      >
+        <!-- 頂部色彩裝飾條 -->
+        <div class="h-2 w-full bg-gradient-to-r from-amber-500 via-orange-400 to-amber-400"></div>
+
+        <div class="p-6 sm:p-10 lg:p-12">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span
+                  class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 font-mono text-xs font-bold text-amber-700 ring-1 ring-inset ring-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/30"
+                >
+                  區塊 02
+                </span>
+                <span
+                  class="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
+                >
+                  Google 測試憑證
+                </span>
+              </div>
+
+              <h2
+                class="mt-4 text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl dark:text-white"
+              >
+                測試使用的 Google 帳號密碼
+              </h2>
+              <p
+                class="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400"
+              >
+                請使用下方指定的測試 Google 帳號登入測驗平台與相關服務，點擊右側按鈕可快速一鍵複製，減少手動輸入錯誤。
+              </p>
+            </div>
+
+            <!-- 內建 Google 標誌徽章 -->
+            <div
+              class="inline-flex items-center gap-2 rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-xs font-semibold text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-200"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-4 w-4 shrink-0" aria-hidden="true">
+                <path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.39 3.62v3.01h3.87c2.26-2.08 3.58-5.15 3.58-8.84Z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.89l-3.87-3.01c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.1A11.99 11.99 0 0 0 12 24Z"/>
+                <path fill="#FBBC05" d="M5.27 14.29a7.17 7.17 0 0 1 0-4.58v-3.1H1.27a12 12 0 0 0 0 10.78l4-3.1Z"/>
+                <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.43-3.43C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.69 1.27 6.61l4 3.1c.95-2.85 3.6-4.96 6.73-4.96Z"/>
+              </svg>
+              Google Account
+            </div>
+          </div>
+
+          <!-- 帳號與密碼卡片雙欄網格 -->
+          <div class="mt-8 grid gap-4 md:grid-cols-2">
+            <!-- 帳號欄位 -->
+            <div
+              class="rounded-2xl border border-amber-200/80 bg-amber-50/40 p-5 transition dark:border-amber-500/25 dark:bg-amber-950/20"
+            >
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                  測試帳號（Account）
+                </span>
+                <span class="rounded-md bg-white px-2 py-0.5 text-[11px] font-medium text-zinc-500 ring-1 ring-amber-200/70 dark:bg-zinc-900 dark:text-zinc-400 dark:ring-amber-500/20">
+                  Email
+                </span>
+              </div>
+
+              <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div
+                  id="google-account-value"
+                  class="select-all break-all font-mono text-base font-bold text-zinc-900 sm:text-lg dark:text-white"
+                >
+                  ryan@seanweb.gt.tc
+                </div>
+
+                <button
+                  type="button"
+                  id="copy-account-btn"
+                  class="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-amber-600 active:scale-[0.98]"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
+                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                  </svg>
+                  複製帳號
+                </button>
+              </div>
+            </div>
+
+            <!-- 密碼欄位 -->
+            <div
+              class="rounded-2xl border border-amber-200/80 bg-amber-50/40 p-5 transition dark:border-amber-500/25 dark:bg-amber-950/20"
+            >
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                  測試密碼（Password）
+                </span>
+                <button
+                  type="button"
+                  id="toggle-password-btn"
+                  class="inline-flex items-center gap-1 rounded-md bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-600 ring-1 ring-amber-200/70 transition hover:bg-amber-100/60 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-amber-500/20 dark:hover:bg-zinc-800"
+                >
+                  <span id="toggle-password-label">隱藏密碼</span>
+                </button>
+              </div>
+
+              <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div
+                  id="google-password-display"
+                  class="select-all font-mono text-base font-bold tracking-wide text-zinc-900 sm:text-lg dark:text-white"
+                >
+                  Ryan0816A
+                </div>
+
+                <button
+                  type="button"
+                  id="copy-password-btn"
+                  class="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-amber-600 active:scale-[0.98]"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
+                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                  </svg>
+                  複製密碼
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 帳號操作列與注意事項 -->
+          <div class="mt-6 flex flex-col justify-between gap-4 border-t border-zinc-200/80 pt-6 sm:flex-row sm:items-center dark:border-zinc-800">
+            <div class="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                id="copy-both-btn"
+                class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl bg-zinc-900 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-zinc-800 active:scale-[0.99] dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
+                  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                  <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+                </svg>
+                一鍵複製帳號與密碼
+              </button>
+
+              <button
+                type="button"
+                data-step-toggle="2"
+                class="step-toggle-btn inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-200 dark:hover:bg-zinc-800"
+              >
+                <span class="step-check-icon h-4 w-4 rounded-full border-2 border-zinc-400"></span>
+                <span class="step-btn-label">標記已登入</span>
+              </button>
+            </div>
+
+            <div class="flex items-start gap-2 rounded-2xl bg-zinc-50 px-4 py-2.5 text-xs text-zinc-600 ring-1 ring-zinc-200/70 dark:bg-zinc-800/50 dark:text-zinc-400 dark:ring-zinc-700/70">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 h-4 w-4 shrink-0 text-amber-500" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 16v-4" />
+                <path d="M12 8h.01" />
+              </svg>
+              <span>此帳號僅供本次測驗使用；建議使用無痕視窗登入，測驗完畢後即可關閉。</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 第三大區塊：A測 網址 ==================== -->
+      <section
+        id="section-3"
+        class="scroll-mt-32 overflow-hidden rounded-3xl border border-zinc-200/90 bg-white shadow-soft transition-colors duration-300 dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark"
+      >
+        <!-- 頂部色彩裝飾條 -->
+        <div class="h-2 w-full bg-gradient-to-r from-teal-600 via-emerald-500 to-teal-400"></div>
+
+        <div class="grid gap-8 p-6 sm:p-10 lg:grid-cols-12 lg:items-center lg:p-12">
+          <!-- 左側內容 -->
+          <div class="lg:col-span-8">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span
+                class="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 font-mono text-xs font-bold text-teal-700 ring-1 ring-inset ring-teal-200 dark:bg-teal-500/15 dark:text-teal-300 dark:ring-teal-500/30"
+              >
+                區塊 03
+              </span>
+              <span
+                class="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
+              >
+                Google 表單 · 測驗 A
+              </span>
+            </div>
+
+            <div class="mt-4 flex items-center gap-3">
+              <div
+                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-600 text-xl font-black text-white shadow-sm"
+              >
+                A
+              </div>
+              <h2
+                class="text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl dark:text-white"
+              >
+                A測 網址
+              </h2>
+            </div>
+
+            <p
+              class="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400"
+            >
+              請點擊下方按鈕前往填寫 A測 Google 表單問卷；若使用手機或平板參與，也可直接掃描右側 QR Code 開始作答。
+            </p>
+
+            <!-- A測連結顯示框 -->
+            <div
+              class="mt-6 rounded-2xl border border-teal-100 bg-teal-50/50 p-4 dark:border-teal-500/20 dark:bg-teal-950/30"
+            >
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+                A測 Google 表單連結
+              </div>
+              <a
+                href="https://forms.gle/41yLr9fyGLCkYxhr7"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-1 block break-all font-mono text-sm font-semibold text-zinc-900 underline decoration-teal-300 underline-offset-4 transition hover:text-teal-600 sm:text-base dark:text-white dark:decoration-teal-500/50 dark:hover:text-teal-300"
+              >
+                https://forms.gle/41yLr9fyGLCkYxhr7
+              </a>
+            </div>
+
+            <!-- 操作按鈕 -->
+            <div class="mt-6 flex flex-wrap items-center gap-3">
+              <a
+                href="https://forms.gle/41yLr9fyGLCkYxhr7"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl bg-teal-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-teal-700 active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-900"
+              >
+                前往填寫 A測 問卷
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
+                  <path d="M15 3h6v6" />
+                  <path d="M10 14 21 3" />
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                </svg>
+              </a>
+
+              <button
+                type="button"
+                id="copy-test-a-btn"
+                class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-white px-5 py-3 text-sm font-semibold text-zinc-700 shadow-sm transition hover:bg-zinc-50 active:scale-[0.99] dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
+                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                </svg>
+                複製 A測 網址
+              </button>
+
+              <button
+                type="button"
+                data-step-toggle="3"
+                class="step-toggle-btn inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-200 dark:hover:bg-zinc-800"
+              >
+                <span class="step-check-icon h-4 w-4 rounded-full border-2 border-zinc-400"></span>
+                <span class="step-btn-label">標記 A測 已完成</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 右側 A測 QR Code -->
+          <div class="flex flex-col items-center justify-center lg:col-span-4">
+            <div
+              class="w-full max-w-[260px] rounded-3xl border border-zinc-200 bg-zinc-50/80 p-5 text-center dark:border-zinc-800 dark:bg-zinc-950/60"
+            >
+              <div
+                id="qr-test-a"
+                class="mx-auto flex h-[180px] w-[180px] items-center justify-center overflow-hidden rounded-2xl bg-white p-2.5 shadow-sm ring-1 ring-zinc-200"
+              >
+                <span class="text-xs text-zinc-400">QR Code 載入中…</span>
+              </div>
+              <div class="mt-3 text-xs font-bold text-teal-700 dark:text-teal-400">
+                掃描開啟 A測 表單
+              </div>
+              <div class="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                forms.gle/41yLr9fyGLCkYxhr7
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 第四大區塊：B測 網址 ==================== -->
+      <section
+        id="section-4"
+        class="scroll-mt-32 overflow-hidden rounded-3xl border border-zinc-200/90 bg-white shadow-soft transition-colors duration-300 dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-soft-dark"
+      >
+        <!-- 頂部色彩裝飾條 -->
+        <div class="h-2 w-full bg-gradient-to-r from-rose-600 via-pink-500 to-rose-400"></div>
+
+        <div class="grid gap-8 p-6 sm:p-10 lg:grid-cols-12 lg:items-center lg:p-12">
+          <!-- 左側內容 -->
+          <div class="lg:col-span-8">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span
+                class="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1 font-mono text-xs font-bold text-rose-700 ring-1 ring-inset ring-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-500/30"
+              >
+                區塊 04
+              </span>
+              <span
+                class="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
+              >
+                Google 表單 · 測驗 B
+              </span>
+            </div>
+
+            <div class="mt-4 flex items-center gap-3">
+              <div
+                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-600 text-xl font-black text-white shadow-sm"
+              >
+                B
+              </div>
+              <h2
+                class="text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl dark:text-white"
+              >
+                B測 網址
+              </h2>
+            </div>
+
+            <p
+              class="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400"
+            >
+              完成前述步驟後，請點擊下方按鈕前往填寫 B測 Google 表單問卷，或掃描右側 QR Code 在行動裝置上快速填答。
+            </p>
+
+            <!-- B測連結顯示框 -->
+            <div
+              class="mt-6 rounded-2xl border border-rose-100 bg-rose-50/50 p-4 dark:border-rose-500/20 dark:bg-rose-950/30"
+            >
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-400">
+                B測 Google 表單連結
+              </div>
+              <a
+                href="https://forms.gle/rHc1RSpvKMzRZ7FFA"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-1 block break-all font-mono text-sm font-semibold text-zinc-900 underline decoration-rose-300 underline-offset-4 transition hover:text-rose-600 sm:text-base dark:text-white dark:decoration-rose-500/50 dark:hover:text-rose-300"
+              >
+                https://forms.gle/rHc1RSpvKMzRZ7FFA
+              </a>
+            </div>
+
+            <!-- 操作按鈕 -->
+            <div class="mt-6 flex flex-wrap items-center gap-3">
+              <a
+                href="https://forms.gle/rHc1RSpvKMzRZ7FFA"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl bg-rose-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-rose-700 active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-900"
+              >
+                前往填寫 B測 問卷
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
+                  <path d="M15 3h6v6" />
+                  <path d="M10 14 21 3" />
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                </svg>
+              </a>
+
+              <button
+                type="button"
+                id="copy-test-b-btn"
+                class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-white px-5 py-3 text-sm font-semibold text-zinc-700 shadow-sm transition hover:bg-zinc-50 active:scale-[0.99] dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true">
+                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                </svg>
+                複製 B測 網址
+              </button>
+
+              <button
+                type="button"
+                data-step-toggle="4"
+                class="step-toggle-btn inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-200 dark:hover:bg-zinc-800"
+              >
+                <span class="step-check-icon h-4 w-4 rounded-full border-2 border-zinc-400"></span>
+                <span class="step-btn-label">標記 B測 已完成</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 右側 B測 QR Code -->
+          <div class="flex flex-col items-center justify-center lg:col-span-4">
+            <div
+              class="w-full max-w-[260px] rounded-3xl border border-zinc-200 bg-zinc-50/80 p-5 text-center dark:border-zinc-800 dark:bg-zinc-950/60"
+            >
+              <div
+                id="qr-test-b"
+                class="mx-auto flex h-[180px] w-[180px] items-center justify-center overflow-hidden rounded-2xl bg-white p-2.5 shadow-sm ring-1 ring-zinc-200"
+              >
+                <span class="text-xs text-zinc-400">QR Code 載入中…</span>
+              </div>
+              <div class="mt-3 text-xs font-bold text-rose-700 dark:text-rose-400">
+                掃描開啟 B測 表單
+              </div>
+              <div class="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                forms.gle/rHc1RSpvKMzRZ7FFA
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== 底部測驗完成度進度條面板 ==================== -->
+    <section
+      id="summary-bar"
+      class="mt-12 rounded-3xl border border-zinc-200/90 bg-white p-6 shadow-sm sm:p-8 dark:border-zinc-800 dark:bg-zinc-900"
+    >
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <h3 class="text-lg font-bold text-zinc-900 dark:text-white">
+            測驗進度檢核
+          </h3>
+          <p id="summary-message" class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+            已完成 0 / 4 個項目，可點擊各區塊的「標記」按鈕追蹤進度。
+          </p>
+        </div>
+
+        <button
+          type="button"
+          id="reset-progress-btn"
+          class="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-2 text-xs font-semibold text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 dark:hover:text-white"
+        >
+          重設進度
+        </button>
+      </div>
+
+      <!-- 進度條軌道 -->
+      <div class="mt-5 h-3 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+        <div
+          id="progress-bar-fill"
+          class="h-full w-0 rounded-full bg-gradient-to-r from-indigo-500 via-teal-500 to-rose-500 transition-all duration-500"
+        ></div>
+      </div>
+    </section>
+
+    <!-- 頁尾資訊 -->
+    <footer class="mt-12 border-t border-zinc-200/80 pt-6 text-center text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-500">
+      <p>ahaboard - A、B測驗網站 · 專為流暢測試體驗設計的單頁式導覽入口</p>
+      <p class="mt-1.5">
+        提醒：測試進度與自訂網址僅儲存於您的瀏覽器本機（localStorage），不會上傳任何個人資料。
+      </p>
+    </footer>
+  </main>
+
+  <!-- ==================== 自訂 Modal：修改 ahaboard 網址 ==================== -->
+  <div
+    id="edit-url-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="edit-url-modal-title"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-950/50 p-4 backdrop-blur-sm"
+  >
+    <div class="w-full max-w-md rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900">
+      <h3 id="edit-url-modal-title" class="text-lg font-extrabold text-zinc-900 dark:text-white">
+        修改 ahaboard 網址
+      </h3>
+      <p class="mt-1.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+        若本次測驗使用其他測試網址，請輸入完整網址（需包含 <span class="font-mono">https://</span> 或 <span class="font-mono">http://</span>）。
+      </p>
+
+      <div class="mt-4">
+        <label for="custom-url-input" class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+          目標網址
+        </label>
+        <input
+          id="custom-url-input"
+          type="url"
+          placeholder="https://ahaboard.ai/"
+          class="mt-1.5 w-full rounded-2xl border border-zinc-300 bg-zinc-50 px-4 py-3 font-mono text-sm text-zinc-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
+        />
+        <p id="url-error-text" class="mt-2 hidden text-xs font-medium text-rose-600 dark:text-rose-400"></p>
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-2">
+        <button
+          type="button"
+          id="restore-default-url-btn"
+          class="rounded-xl px-3 py-2 text-xs font-semibold text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+        >
+          還原預設網址
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="cancel-url-modal-btn"
+            class="min-h-[42px] rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+          >
+            取消
+          </button>
+          <button
+            type="button"
+            id="save-url-modal-btn"
+            class="min-h-[42px] rounded-xl bg-indigo-600 px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-indigo-700"
+          >
+            儲存並更新
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 浮動訊息提示（Toast 取代 alert） ==================== -->
+  <div
+    id="toast-container"
+    aria-live="polite"
+    class="pointer-events-none fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 flex-col items-center gap-2 px-4"
+  ></div>
+
+  <!-- ==================== 核心互動邏輯 JavaScript ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // -------------------- 預設常數與資料設定 --------------------
+      const DEFAULT_AHABOARD_URL = 'https://ahaboard.ai/';
+      const GOOGLE_ACCOUNT = 'ryan@seanweb.gt.tc';
+      const GOOGLE_PASSWORD = 'Ryan0816A';
+      const TEST_A_URL = 'https://forms.gle/41yLr9fyGLCkYxhr7';
+      const TEST_B_URL = 'https://forms.gle/rHc1RSpvKMzRZ7FFA';
+
+      const STORAGE_KEYS = {
+        theme: 'ahaboard_ab_theme_v1',
+        ahaboardUrl: 'ahaboard_ab_custom_url_v1',
+        steps: 'ahaboard_ab_steps_v1',
+      };
+
+      const STEP_LABELS = {
+        1: { active: '已開啟平台', inactive: '標記已開啟' },
+        2: { active: '已登入帳號', inactive: '標記已登入' },
+        3: { active: 'A測 已完成', inactive: '標記 A測 已完成' },
+        4: { active: 'B測 已完成', inactive: '標記 B測 已完成' },
+      };
+
+      // -------------------- 狀態初始化 --------------------
+      let state = {
+        ahaboardUrl: DEFAULT_AHABOARD_URL,
+        passwordVisible: true,
+        steps: { 1: false, 2: false, 3: false, 4: false },
+      };
+
+      // -------------------- 安全讀寫 localStorage 函式 --------------------
+      function safeGetStorage(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function safeSetStorage(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+        } catch (err) {
+          // 某些隱私或 iframe 環境可能阻擋 localStorage，靜默降級
+        }
+      }
+
+      // -------------------- Toast 通知訊息元件（絕不使用 alert） --------------------
+      function showToast(message, type) {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+
+        const toast = document.createElement('div');
+        const bgClass =
+          type === 'error'
+            ? 'bg-rose-600 text-white'
+            : type === 'success'
+            ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
+            : 'bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900';
+
+        toast.className =
+          'pointer-events-auto flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-semibold shadow-lg transition-all duration-300 opacity-0 translate-y-2 sm:text-sm ' +
+          bgClass;
+        toast.textContent = message;
+
+        container.appendChild(toast);
+
+        // 觸發進入動畫
+        window.requestAnimationFrame(function () {
+          toast.classList.remove('opacity-0', 'translate-y-2');
+        });
+
+        // 2.6 秒後淡出並移除
+        window.setTimeout(function () {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          window.setTimeout(function () {
+            if (toast.parentNode === container) {
+              container.removeChild(toast);
+            }
+          }, 300);
+        }, 2600);
+      }
+
+      // -------------------- 剪貼簿複製（採用 document.execCommand 確保 iframe 相容） --------------------
+      function copyText(text, successMsg) {
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.top = '-9999px';
+          textarea.style.left = '-9999px';
+          document.body.appendChild(textarea);
+          textarea.select();
+          textarea.setSelectionRange(0, textarea.value.length);
+
+          const ok = document.execCommand('copy');
+          document.body.removeChild(textarea);
+
+          if (ok) {
+            showToast(successMsg || '已複製到剪貼簿', 'success');
+          } else {
+            showToast('無法自動複製，請手動選取文字複製', 'error');
+          }
+        } catch (err) {
+          showToast('複製失敗，請手動選取文字複製', 'error');
+        }
+      }
+
+      // -------------------- 深色／淺色主題管理 --------------------
+      function applyTheme(isDark) {
+        const htmlEl = document.documentElement;
+        const sunIcon = document.getElementById('icon-sun');
+        const moonIcon = document.getElementById('icon-moon');
+
+        if (isDark) {
+          htmlEl.classList.add('dark');
+          if (sunIcon) sunIcon.classList.remove('hidden');
+          if (moonIcon) moonIcon.classList.add('hidden');
+        } else {
+          htmlEl.classList.remove('dark');
+          if (sunIcon) sunIcon.classList.add('hidden');
+          if (moonIcon) moonIcon.classList.remove('hidden');
+        }
+      }
+
+      function initTheme() {
+        const saved = safeGetStorage(STORAGE_KEYS.theme);
+        if (saved === 'dark') {
+          applyTheme(true);
+        } else if (saved === 'light') {
+          applyTheme(false);
+        } else {
+          const prefersDark =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+          applyTheme(Boolean(prefersDark));
+        }
+      }
+
+      // -------------------- 產生 QR Code（含安全例外處理） --------------------
+      function renderQRCode(containerId, targetUrl, colorDark) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+
+        // 若 QRCode 函式庫無法載入（如離線），隱藏載入中文字並顯示優雅提示
+        if (typeof window.QRCode !== 'function') {
+          container.innerHTML =
+            '<span class="px-2 text-center text-[11px] text-zinc-400">目前環境無法產生 QR Code，請直接點擊連結按鈕</span>';
+          return;
+        }
+
+        try {
+          container.innerHTML = '';
+          new window.QRCode(container, {
+            text: targetUrl,
+            width: 160,
+            height: 160,
+            colorDark: colorDark || '#18181b',
+            colorLight: '#ffffff',
+            correctLevel: window.QRCode.CorrectLevel.M,
+          });
+        } catch (err) {
+          container.innerHTML =
+            '<span class="px-2 text-center text-[11px] text-zinc-400">QR Code 產生失敗</span>';
+        }
+      }
+
+      function renderAllQRCodes() {
+        renderQRCode('qr-ahaboard', state.ahaboardUrl, '#312e81');
+        renderQRCode('qr-test-a', TEST_A_URL, '#115e59');
+        renderQRCode('qr-test-b', TEST_B_URL, '#9f1239');
+      }
+
+      // -------------------- 更新 ahaboard 網址介面 --------------------
+      function applyAhaboardUrl(url) {
+        state.ahaboardUrl = url;
+        const textLink = document.getElementById('ahaboard-url-text');
+        const launchBtn = document.getElementById('ahaboard-launch-btn');
+
+        if (textLink) {
+          textLink.href = url;
+          textLink.textContent = url;
+        }
+        if (launchBtn) {
+          launchBtn.href = url;
+        }
+
+        renderQRCode('qr-ahaboard', url, '#312e81');
+      }
+
+      // -------------------- 更新測驗步驟進度介面 --------------------
+      function updateProgressUI() {
+        const doneColors = {
+          1: 'bg-indigo-500',
+          2: 'bg-amber-500',
+          3: 'bg-teal-500',
+          4: 'bg-rose-500',
+        };
+
+        let completed = 0;
+        for (let i = 1; i <= 4; i++) {
+          const isDone = Boolean(state.steps[i]);
+          if (isDone) completed += 1;
+
+          // 更新上方四格導覽的小圓點
+          const badge = document.getElementById('overview-badge-' + i);
+          if (badge) {
+            badge.className =
+              'h-2.5 w-2.5 rounded-full transition-colors ' +
+              (isDone ? doneColors[i] : 'bg-zinc-200 dark:bg-zinc-700');
+          }
+
+          // 更新對應區塊的「標記」按鈕樣式
+          const btn = document.querySelector('[data-step-toggle="' + i + '"]');
+          if (btn) {
+            const label = btn.querySelector('.step-btn-label');
+            const icon = btn.querySelector('.step-check-icon');
+            if (isDone) {
+              btn.className =
+                'step-toggle-btn inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-sm font-bold transition ' +
+                (i === 1
+                  ? 'border-indigo-300 bg-indigo-50 text-indigo-700 dark:border-indigo-500/40 dark:bg-indigo-500/15 dark:text-indigo-300'
+                  : i === 2
+                  ? 'border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300'
+                  : i === 3
+                  ? 'border-teal-300 bg-teal-50 text-teal-700 dark:border-teal-500/40 dark:bg-teal-500/15 dark:text-teal-300'
+                  : 'border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-300');
+              if (label) label.textContent = STEP_LABELS[i].active;
+              if (icon) {
+                icon.className =
+                  'step-check-icon flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-black text-white ' +
+                  doneColors[i];
+                icon.textContent = '✓';
+              }
+            } else {
+              btn.className =
+                'step-toggle-btn inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-200 dark:hover:bg-zinc-800';
+              if (label) label.textContent = STEP_LABELS[i].inactive;
+              if (icon) {
+                icon.className = 'step-check-icon h-4 w-4 rounded-full border-2 border-zinc-400';
+                icon.textContent = '';
+              }
+            }
+          }
+        }
+
+        // 更新頂部進度計數與底部進度條
+        const navCount = document.getElementById('nav-progress-count');
+        const progressDot = document.getElementById('progress-dot');
+        const fill = document.getElementById('progress-bar-fill');
+        const summaryMsg = document.getElementById('summary-message');
+
+        if (navCount) navCount.textContent = completed + '/4';
+        if (progressDot) {
+          progressDot.className =
+            'h-2 w-2 rounded-full transition-colors ' +
+            (completed === 4 ? 'bg-emerald-500' : 'bg-indigo-500');
+        }
+        if (fill) fill.style.width = (completed / 4) * 100 + '%';
+        if (summaryMsg) {
+          if (completed === 4) {
+            summaryMsg.textContent = '太棒了！您已完成全部 4 個測驗項目，感謝您的參與。';
+          } else {
+            summaryMsg.textContent =
+              '已完成 ' + completed + ' / 4 個項目，可點擊各區塊的「標記」按鈕追蹤進度。';
+          }
+        }
+      }
+
+      // -------------------- 滾動監聽：自動標記目前瀏覽中的導覽按鈕 --------------------
+      function initScrollSpy() {
+        if (!('IntersectionObserver' in window)) return;
+
+        const sections = ['section-1', 'section-2', 'section-3', 'section-4']
+          .map(function (id) {
+            return document.getElementById(id);
+          })
+          .filter(Boolean);
+
+        const navLinks = document.querySelectorAll('.nav-pill');
+
+        const observer = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting) return;
+              const activeId = entry.target.id;
+              navLinks.forEach(function (link) {
+                const isTarget = link.getAttribute('data-nav-target') === activeId;
+                if (isTarget) {
+                  link.classList.add(
+                    'bg-zinc-900',
+                    'text-white',
+                    'hover:bg-zinc-900',
+                    'hover:text-white',
+                    'dark:bg-white',
+                    'dark:text-zinc-900',
+                    'dark:hover:bg-white',
+                    'dark:hover:text-zinc-900'
+                  );
+                  link.classList.remove('text-zinc-600', 'dark:text-zinc-300');
+                } else {
+                  link.classList.remove(
+                    'bg-zinc-900',
+                    'text-white',
+                    'hover:bg-zinc-900',
+                    'hover:text-white',
+                    'dark:bg-white',
+                    'dark:text-zinc-900',
+                    'dark:hover:bg-white',
+                    'dark:hover:text-zinc-900'
+                  );
+                  link.classList.add('text-zinc-600', 'dark:text-zinc-300');
+                }
+              });
+            });
+          },
+          { rootMargin: '-25% 0px -55% 0px', threshold: 0.05 }
+        );
+
+        sections.forEach(function (section) {
+          observer.observe(section);
+        });
+      }
+
+      // -------------------- URL 驗證輔助函式 --------------------
+      function isValidHttpUrl(input) {
+        try {
+          const parsed = new URL(input);
+          return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+        } catch (err) {
+          return false;
+        }
+      }
+
+      // -------------------- 初始化所有事件綁定 --------------------
+      function bindEvents() {
+        // 主題切換
+        const themeBtn = document.getElementById('theme-toggle-btn');
+        if (themeBtn) {
+          themeBtn.addEventListener('click', function () {
+            const isNowDark = !document.documentElement.classList.contains('dark');
+            applyTheme(isNowDark);
+            safeSetStorage(STORAGE_KEYS.theme, isNowDark ? 'dark' : 'light');
+          });
+        }
+
+        // 複製 ahaboard 網址
+        const copyAhaboardBtn = document.getElementById('copy-ahaboard-btn');
+        if (copyAhaboardBtn) {
+          copyAhaboardBtn.addEventListener('click', function () {
+            copyText(state.ahaboardUrl, '已複製 ahaboard 網址');
+          });
+        }
+
+        // 複製 Google 帳號
+        const copyAccountBtn = document.getElementById('copy-account-btn');
+        if (copyAccountBtn) {
+          copyAccountBtn.addEventListener('click', function () {
+            copyText(GOOGLE_ACCOUNT, '已複製測試帳號：' + GOOGLE_ACCOUNT);
+          });
+        }
+
+        // 複製 Google 密碼
+        const copyPasswordBtn = document.getElementById('copy-password-btn');
+        if (copyPasswordBtn) {
+          copyPasswordBtn.addEventListener('click', function () {
+            copyText(GOOGLE_PASSWORD, '已複製測試密碼');
+          });
+        }
+
+        // 一鍵複製帳密
+        const copyBothBtn = document.getElementById('copy-both-btn');
+        if (copyBothBtn) {
+          copyBothBtn.addEventListener('click', function () {
+            copyText(
+              '帳號：' + GOOGLE_ACCOUNT + '\n密碼：' + GOOGLE_PASSWORD,
+              '已複製帳號與密碼'
+            );
+          });
+        }
+
+        // 顯示/隱藏密碼切換
+        const togglePwdBtn = document.getElementById('toggle-password-btn');
+        const pwdDisplay = document.getElementById('google-password-display');
+        const togglePwdLabel = document.getElementById('toggle-password-label');
+        if (togglePwdBtn && pwdDisplay && togglePwdLabel) {
+          togglePwdBtn.addEventListener('click', function () {
+            state.passwordVisible = !state.passwordVisible;
+            pwdDisplay.textContent = state.passwordVisible ? GOOGLE_PASSWORD : '•••••••••';
+            togglePwdLabel.textContent = state.passwordVisible ? '隱藏密碼' : '顯示密碼';
+          });
+        }
+
+        // 複製 A測 / B測 網址
+        const copyTestABtn = document.getElementById('copy-test-a-btn');
+        if (copyTestABtn) {
+          copyTestABtn.addEventListener('click', function () {
+            copyText(TEST_A_URL, '已複製 A測 問卷網址');
+          });
+        }
+
+        const copyTestBBtn = document.getElementById('copy-test-b-btn');
+        if (copyTestBBtn) {
+          copyTestBBtn.addEventListener('click', function () {
+            copyText(TEST_B_URL, '已複製 B測 問卷網址');
+          });
+        }
+
+        // 步驟完成狀態切換
+        const stepButtons = document.querySelectorAll('.step-toggle-btn');
+        stepButtons.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const stepNum = Number(btn.getAttribute('data-step-toggle'));
+            if (!stepNum) return;
+            state.steps[stepNum] = !state.steps[stepNum];
+            safeSetStorage(STORAGE_KEYS.steps, JSON.stringify(state.steps));
+            updateProgressUI();
+
+            if (state.steps[stepNum]) {
+              showToast('已標記：' + STEP_LABELS[stepNum].active, 'success');
+            }
+          });
+        });
+
+        // 重設測驗進度
+        const resetBtn = document.getElementById('reset-progress-btn');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', function () {
+            state.steps = { 1: false, 2: false, 3: false, 4: false };
+            safeSetStorage(STORAGE_KEYS.steps, JSON.stringify(state.steps));
+            updateProgressUI();
+            showToast('已重設所有測驗進度', 'info');
+          });
+        }
+
+        // 修改 ahaboard 網址 Modal 控制
+        const modal = document.getElementById('edit-url-modal');
+        const openModalBtn = document.getElementById('edit-url-btn');
+        const cancelModalBtn = document.getElementById('cancel-url-modal-btn');
+        const saveModalBtn = document.getElementById('save-url-modal-btn');
+        const restoreBtn = document.getElementById('restore-default-url-btn');
+        const urlInput = document.getElementById('custom-url-input');
+        const urlError = document.getElementById('url-error-text');
+
+        function openModal() {
+          if (!modal || !urlInput) return;
+          urlInput.value = state.ahaboardUrl;
+          if (urlError) urlError.classList.add('hidden');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+          window.setTimeout(function () {
+            urlInput.focus();
+            urlInput.select();
+          }, 50);
+        }
+
+        function closeModal() {
+          if (!modal) return;
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+
+        if (openModalBtn) openModalBtn.addEventListener('click', openModal);
+        if (cancelModalBtn) cancelModalBtn.addEventListener('click', closeModal);
+
+        if (modal) {
+          modal.addEventListener('click', function (e) {
+            if (e.target === modal) closeModal();
+          });
+        }
+
+        if (saveModalBtn && urlInput) {
+          saveModalBtn.addEventListener('click', function () {
+            const val = urlInput.value.trim();
+            if (!isValidHttpUrl(val)) {
+              if (urlError) {
+                urlError.textContent = '請輸入有效的網址（需以 https:// 或 http:// 開頭）';
+                urlError.classList.remove('hidden');
+              }
+              return;
+            }
+            applyAhaboardUrl(val);
+            safeSetStorage(STORAGE_KEYS.ahaboardUrl, val);
+            closeModal();
+            showToast('已更新 ahaboard 網址與 QR Code', 'success');
+          });
+        }
+
+        if (restoreBtn) {
+          restoreBtn.addEventListener('click', function () {
+            applyAhaboardUrl(DEFAULT_AHABOARD_URL);
+            safeSetStorage(STORAGE_KEYS.ahaboardUrl, DEFAULT_AHABOARD_URL);
+            closeModal();
+            showToast('已還原為預設網址', 'info');
+          });
+        }
+      }
+
+      // -------------------- 載入儲存狀態與啟動應用 --------------------
+      function initApp() {
+        initTheme();
+
+        // 還原自訂網址
+        const savedUrl = safeGetStorage(STORAGE_KEYS.ahaboardUrl);
+        if (savedUrl && isValidHttpUrl(savedUrl)) {
+          state.ahaboardUrl = savedUrl;
+        }
+
+        // 還原進度狀態
+        const savedStepsRaw = safeGetStorage(STORAGE_KEYS.steps);
+        if (savedStepsRaw) {
+          try {
+            const parsed = JSON.parse(savedStepsRaw);
+            if (parsed && typeof parsed === 'object') {
+              state.steps = {
+                1: Boolean(parsed[1]),
+                2: Boolean(parsed[2]),
+                3: Boolean(parsed[3]),
+                4: Boolean(parsed[4]),
+              };
+            }
+          } catch (err) {
+            // 忽略 JSON 解析錯誤並使用預設狀態
+          }
+        }
+
+        applyAhaboardUrl(state.ahaboardUrl);
+        updateProgressUI();
+        bindEvents();
+        initScrollSpy();
+        renderAllQRCodes();
+      }
+
+      // 確保所有 defer 腳本（含 QRCode.js）載入後執行初始化
+      window.addEventListener('load', initApp);
+    })();
+  </script>
+</body>
+</html>
